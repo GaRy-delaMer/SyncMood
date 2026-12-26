@@ -56,7 +56,7 @@ Cette suite a été entièrement réécrite et s'inspire des mods et ressources 
 
 ## Gestion des ressources
 - Ouvrez **Paramètres → Custom Settings → SyncMood**.
-- Utilisez l'onglet **USB** pour importer vidéos, photos, packs PNG, icônes ou traductions (zéro écriture flash au repos ; aucun remount nécessaire puisque tout est sur `/fs/rwdata/`).
+- Utilisez l'onglet **USB** pour importer vidéos, photos, packs PNG, icônes ou traductions (zéro écriture flash au repos ; aucun remount nécessaire puisque tout est sur `/fs/images/fmods_mods_data/`).
 - **Appui long** sur une vidéo, une photo ou un pack PNG pour le supprimer (avec confirmation).
 
 ## Compilation depuis les sources (Windows 11)

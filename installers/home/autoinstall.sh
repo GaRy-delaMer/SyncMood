@@ -141,9 +141,9 @@ done
 chmod 644 "${CORE_DIR}"/*.qml
 
 progress 55
-output "Preparing /fs/rwdata/fmods/syncmood..." 1
+output "Preparing /fs/images/fmods_mods_data/syncmood..." 1
 mkdir -p "$DATA_DIR" "${DATA_DIR}/clockPacks" "${DATA_DIR}/photos" "${DATA_DIR}/videos" "${DATA_DIR}/icons" "${DATA_DIR}/lang" "${DATA_DIR}/docs"
-chmod 755 /fs/rwdata/fmods "$DATA_DIR" "${DATA_DIR}/clockPacks" "${DATA_DIR}/photos" "${DATA_DIR}/videos" "${DATA_DIR}/icons" "${DATA_DIR}/lang" "${DATA_DIR}/docs"
+chmod 755 /fs/images/fmods_mods_data "$DATA_DIR" "${DATA_DIR}/clockPacks" "${DATA_DIR}/photos" "${DATA_DIR}/videos" "${DATA_DIR}/icons" "${DATA_DIR}/lang" "${DATA_DIR}/docs"
 [ -f "${DATA_DIR}/config.json" ] || { echo "{}" > "${DATA_DIR}/config.json"; chmod 644 "${DATA_DIR}/config.json"; }
 [ -f "${DATA_DIR}/import_cmd.txt" ] || { echo -n "idle" > "${DATA_DIR}/import_cmd.txt"; chmod 644 "${DATA_DIR}/import_cmd.txt"; }
 

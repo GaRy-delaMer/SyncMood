@@ -56,7 +56,7 @@ This suite was rewritten from scratch and was inspired by the following FMods co
 
 ## Managing Resources
 - Open **Settings → Custom Settings → SyncMood**.
-- Use the **USB** tab to import videos, photos, clock packs, icons, or translations (zero flash writes while idle; no remount needed since media lives in `/fs/rwdata/`).
+- Use the **USB** tab to import videos, photos, clock packs, icons, or translations (zero flash writes while idle; no remount needed since media lives in `/fs/images/fmods_mods_data/`).
 - **Long press** any video, photo, or PNG clock pack to delete it (with confirmation dialog).
 
 ## Building from Source (Windows 11)

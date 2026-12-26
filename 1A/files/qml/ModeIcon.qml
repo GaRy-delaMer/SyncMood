@@ -5,7 +5,7 @@ Item {
 
     // "photo" | "digital" | "analog" | "map"
     property string iconType: "map"
-    property string iconsPath: "file:///fs/rwdata/fmods/syncmood/icons/"
+    property string iconsPath: "file:///fs/images/fmods_mods_data/syncmood/icons/"
     property color strokeColor: "#FFFFFF"
 
     readonly property string fileName: {

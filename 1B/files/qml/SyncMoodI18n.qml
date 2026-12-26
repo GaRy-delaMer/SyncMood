@@ -4,7 +4,7 @@ Item {
     id: i18n
     visible: false
 
-    property string langDir: "file:///fs/rwdata/fmods/syncmood/lang/"
+    property string langDir: "file:///fs/images/fmods_mods_data/syncmood/lang/"
     property string selectedLang: "auto"
     property var dict: ({})
 
@@ -86,7 +86,7 @@ Item {
         "about_installed": "Installed",
         "about_not_installed": "Not installed",
         "about_resources": "Resources",
-        "about_missing_readme": "README file not found in /fs/rwdata/fmods/syncmood/docs/."
+        "about_missing_readme": "README file not found in /fs/images/fmods_mods_data/syncmood/docs/."
     })
 
     function resolveCode() {

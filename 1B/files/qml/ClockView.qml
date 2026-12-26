@@ -8,7 +8,7 @@ Item {
     property int digitalStyle: 0
     // "qml" ou nom du dossier de pack PNG
     property string analogSource: "qml"
-    property string packsPath: "file:///fs/rwdata/fmods/syncmood/clockPacks/"
+    property string packsPath: "file:///fs/images/fmods_mods_data/syncmood/clockPacks/"
 
     property int timeFormat: 0
     property int numeralStyle: 0

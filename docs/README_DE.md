@@ -56,7 +56,7 @@ Diese Suite wurde von Grund auf neu entwickelt und orientiert sich an folgenden 
 
 ## Verwaltung der Ressourcen
 - Öffne **Einstellungen → Custom Settings → SyncMood**.
-- Nutze den Tab **USB**, um Videos, Fotos, Uhrenpakete, Symbole oder Übersetzungen zu importieren (keine Flash-Schreibvorgänge im Leerlauf; kein Remount nötig, da alles in `/fs/rwdata/` liegt).
+- Nutze den Tab **USB**, um Videos, Fotos, Uhrenpakete, Symbole oder Übersetzungen zu importieren (keine Flash-Schreibvorgänge im Leerlauf; kein Remount nötig, da alles in `/fs/images/fmods_mods_data/` liegt).
 - **Langes Drücken** auf ein Video, Foto oder PNG-Uhrenpaket zum Löschen (mit Bestätigungsdialog).
 
 ## Build aus dem Quellcode (Windows 11)

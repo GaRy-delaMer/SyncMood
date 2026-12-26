@@ -4,7 +4,7 @@ Item {
     id: root
 
     property var now: new Date()
-    property string packsPath: "file:///fs/rwdata/fmods/syncmood/clockPacks/"
+    property string packsPath: "file:///fs/images/fmods_mods_data/syncmood/clockPacks/"
     property string packName: ""
     property bool showSeconds: true
     property bool showDateWindow: false
