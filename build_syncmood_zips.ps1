@@ -174,10 +174,22 @@ foreach ($rm in @("README.md", "README_FR.md", "README_DE.md")) { Copy-OptionalF
 Copy-DocsAndImages $M3Root $M3
 Compress-Archive -Path "$M3Root\*" -DestinationPath (Join-Path $OutDir $ChrZip) -Force
 
+# -------- Mod 4 : SyncMood_Cleanup_v{version}.zip --------
+$CleanZip = "SyncMood_Cleanup_v$Ver.zip"
+$M4Root = Join-Path $Stage "Mod4_Cleanup"
+$M4 = Join-Path $M4Root "SyncMyMod"
+Copy-AsUnixText "$Base\installers\cleanup\autoinstall.sh" "$M4\autoinstall.sh" @{
+    '^VERSION="[^"]*"' = "VERSION=""$Ver"""
+}
+New-Item -ItemType File -Path "$M4Root\DONTINDX.MSA" -Force | Out-Null
+Copy-OptionalFile @("$Base\docs\README.md", "$Base\README.md") "$M4Root\README.md" -AsText
+Compress-Archive -Path "$M4Root\*" -DestinationPath (Join-Path $OutDir $CleanZip) -Force
+
 # Nettoyage automatique
 if (Test-Path $Stage) { Remove-Item $Stage -Recurse -Force }
 
-Write-Host "Termine ! 3 archives pretes dans : $OutDir" -ForegroundColor Green
+Write-Host "Termine ! 4 archives pretes dans : $OutDir" -ForegroundColor Green
 Write-Host " - $HomeZip" -ForegroundColor Green
 Write-Host " - $CalmZip" -ForegroundColor Green
 Write-Host " - $ChrZip" -ForegroundColor Green
+Write-Host " - $CleanZip" -ForegroundColor Green
