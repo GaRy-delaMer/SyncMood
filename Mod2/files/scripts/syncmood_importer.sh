@@ -18,24 +18,53 @@ USB_ICONS="${USB_ROOT}/icons"
 USB_LANG="${USB_ROOT}/lang"
 USB_DOCS="${USB_ROOT}/docs"
 
-# Marge minimale de securite sur /fs/rwdata (150 Mo en Ko)
+# Marge minimale de securite sur /fs/images (150 Mo en Ko)
 MIN_FREE_KB=153600
 
-mkdir -p "$DATA_DIR" "$PHOTOS_DEST" "$PACKS_DEST" "$VIDEO_DEST" "$ICONS_DEST" "$LANG_DEST" "$DOCS_DEST"
+mkdir -p /fs/images/fmods_mods_data "$DATA_DIR" "$PHOTOS_DEST" "$PACKS_DEST" "$VIDEO_DEST" "$ICONS_DEST" "$LANG_DEST" "$DOCS_DEST"
+chmod 755 /fs/images/fmods_mods_data "$DATA_DIR" "$PHOTOS_DEST" "$PACKS_DEST" "$VIDEO_DEST" "$ICONS_DEST" "$LANG_DEST" "$DOCS_DEST"
 if [ ! -f "$CMD_FILE" ]; then
     echo -n "idle" > "$CMD_FILE"
+    chmod 644 "$CMD_FILE"
 fi
 
 get_avail_kb() {
-    AVAIL=$(df -k "$DATA_DIR" 2>/dev/null | awk 'NR==2 {print $4}')
-    case "$AVAIL" in
-        ''|*[!0-9]*) echo "" ;;
-        *) echo "$AVAIL" ;;
+    DF_RAW=$(df -k "$1" 2>/dev/null)
+    IS_512=0
+    if [ -z "$DF_RAW" ]; then
+        DF_RAW=$(df "$1" 2>/dev/null)
+        case "$DF_RAW" in
+            *512-blocks*|*512\ blocks*) IS_512=1 ;;
+        esac
+    fi
+
+    PREV=""
+    FOUND=""
+    for tok in $DF_RAW; do
+        case "$tok" in
+            *%)
+                case "$PREV" in
+                    ''|*[!0-9]*) ;;
+                    *) FOUND="$PREV" ;;
+                esac
+                ;;
+        esac
+        PREV="$tok"
+    done
+
+    case "$FOUND" in
+        ''|*[!0-9]*) echo "" ; return 1 ;;
     esac
+
+    if [ "$IS_512" = "1" ]; then
+        echo $((FOUND / 2))
+    else
+        echo "$FOUND"
+    fi
 }
 
 update_free_space() {
-    AVAIL=$(get_avail_kb)
+    AVAIL=$(get_avail_kb "/fs/images")
     if [ -n "$AVAIL" ]; then
         MB=$((AVAIL / 1024))
         echo -n "${MB} MB" > "$FREE_FILE"
@@ -66,7 +95,7 @@ while true; do
                     VBASE="${VNAME%.*}"
                     FILE_BYTES=$(wc -c < "$vid" 2>/dev/null)
                     FILE_KB=$(((FILE_BYTES + 1023) / 1024))
-                    AVAIL=$(get_avail_kb)
+                    AVAIL=$(get_avail_kb "/fs/images")
 
                     if [ -n "$AVAIL" ] && [ "$AVAIL" -lt "$((FILE_KB + MIN_FREE_KB))" ]; then
                         NO_SPACE=1

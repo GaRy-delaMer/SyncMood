@@ -1,0 +1,59 @@
+{
+    "id": "syncmood",
+    "author": "GaRy delaMer",
+    "version": "1.1",
+    "iconBaseName": "syncmood_icon",
+    "mods": {
+      "home": {
+        "modName": "SYNCMOOD_HOME",
+        "otherMod": "SYNCMOOD_CALMSCREEN",
+        "fancyName": "SyncMood Home",
+        "zipName": "SyncMood_Home_v{version}.zip"
+      },
+      "calmScreen": {
+        "modName": "SYNCMOOD_CALMSCREEN",
+        "otherMod": "SYNCMOOD_HOME",
+        "fancyName": "SyncMood CalmScreen",
+        "zipName": "SyncMood_CalmScreen_v{version}.zip"
+      },
+      "syncChron": {
+        "fancyName": "SyncChron",
+        "zipName": "SyncChron_Resources_v{version}.zip"
+      }
+    },
+    "images": {
+      "footer": "Remove the USB drive to reboot SYNC 3",
+      "cards": [
+        {
+          "icon": "home",
+          "title": "SyncMood Home",
+          "subtitle": "Clocks & Photo Gallery"
+        },
+        {
+          "icon": "calm",
+          "title": "SyncMood CalmScreen",
+          "subtitle": "Videos & Moving Clock"
+        },
+        {
+          "icon": "syncchron",
+          "title": "SyncChron",
+          "subtitle": "Packs, Icons & Languages"
+        }
+      ],
+      "completed": {
+        "badge": "INSTALLATION COMPLETED",
+        "title": "SyncMood Suite v{version} is ready!",
+        "body": "After reboot, open Settings -> Custom Settings -> SyncMood to customize your clocks, videos, photos and icons."
+      },
+      "uninstalled": {
+        "badge": "MOD UNINSTALLED",
+        "title": "SyncMood v{version} removed cleanly",
+        "body": "Original SYNC 3 files have been restored safely. Shared core and personal media remain intact if another SyncMood mod is active."
+      },
+      "aborted": {
+        "badge": "INSTALLATION ABORTED",
+        "title": "Operation was stopped safely",
+        "body": "Check patch.log and verify that all required mod files are present on your USB drive, then try again."
+      }
+    }
+  }

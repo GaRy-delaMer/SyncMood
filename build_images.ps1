@@ -1,11 +1,20 @@
+$ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Drawing
 
-# BUILD Images
+$Base       = $PSScriptRoot
+$ConfigPath = Join-Path $Base "mod.json"
+$OutDir     = Join-Path $Base "assets"
 
-$Base  = $PSScriptRoot
-$OutDir = Join-Path $Base "assets"
-
+if (-not (Test-Path $ConfigPath)) { throw "Fichier mod.json introuvable : $ConfigPath" }
 if (-not (Test-Path $OutDir)) { New-Item -ItemType Directory -Path $OutDir -Force | Out-Null }
+
+$Cfg = Get-Content -Path $ConfigPath -Raw -Encoding UTF8 | ConvertFrom-Json
+$Ver = $Cfg.version
+
+function Expand-Ver([string]$Text) {
+    if ($null -eq $Text) { return "" }
+    return $Text.Replace("{version}", $Ver)
+}
 
 function New-RoundedRectPath([float]$x, [float]$y, [float]$w, [float]$h, [float]$r) {
     $path = New-Object System.Drawing.Drawing2D.GraphicsPath
@@ -18,12 +27,7 @@ function New-RoundedRectPath([float]$x, [float]$y, [float]$w, [float]$h, [float]
     return $path
 }
 
-function Draw-InstallImage {
-    param(
-        [string]$OutputPath,
-        [string]$Mode
-    )
-
+function Draw-InstallImage([string]$OutputPath, [string]$Mode) {
     $W = 800; $H = 480
     $bmp = New-Object System.Drawing.Bitmap($W, $H)
     $g = [System.Drawing.Graphics]::FromImage($bmp)
@@ -39,26 +43,22 @@ function Draw-InstallImage {
     $muted    = [System.Drawing.Color]::FromArgb(255, 175, 192, 215)
     $fordBlue = [System.Drawing.Color]::FromArgb(255, 46, 155, 255)
 
+    $info = $Cfg.images.$Mode
     if ($Mode -eq "completed") {
-        $accent    = [System.Drawing.Color]::FromArgb(255, 46, 204, 113)
-        $badgeBg   = [System.Drawing.Color]::FromArgb(70, 46, 204, 113)
-        $statusTxt = "INSTALLATION COMPLETED"
-        $boxTitle  = "SyncMood Suite is ready!"
-        $boxBody   = "After reboot, open Settings -> Custom Settings -> SyncMood to customize your clocks, videos, photos and icons."
+        $accent  = [System.Drawing.Color]::FromArgb(255, 46, 204, 113)
+        $badgeBg = [System.Drawing.Color]::FromArgb(70, 46, 204, 113)
     } elseif ($Mode -eq "uninstalled") {
-        $accent    = [System.Drawing.Color]::FromArgb(255, 243, 156, 18)
-        $badgeBg   = [System.Drawing.Color]::FromArgb(70, 243, 156, 18)
-        $statusTxt = "MOD UNINSTALLED"
-        $boxTitle  = "SyncMood mod removed cleanly"
-        $boxBody   = "Original SYNC 3 files have been restored safely. Shared core and personal media remain intact if another SyncMood mod is active."
+        $accent  = [System.Drawing.Color]::FromArgb(255, 243, 156, 18)
+        $badgeBg = [System.Drawing.Color]::FromArgb(70, 243, 156, 18)
     } else {
-        $accent    = [System.Drawing.Color]::FromArgb(255, 231, 76, 60)
-        $badgeBg   = [System.Drawing.Color]::FromArgb(70, 231, 76, 60)
-        $statusTxt = "INSTALLATION ABORTED"
-        $boxTitle  = "Operation was stopped safely"
-        $boxBody   = "Check patch.log and verify that all required mod files are present on your USB drive, then try again."
+        $accent  = [System.Drawing.Color]::FromArgb(255, 231, 76, 60)
+        $badgeBg = [System.Drawing.Color]::FromArgb(70, 231, 76, 60)
     }
-    $footerTxt = "Remove the USB drive to reboot SYNC 3"
+
+    $statusTxt = Expand-Ver $info.badge
+    $boxTitle  = Expand-Ver $info.title
+    $boxBody   = Expand-Ver $info.body
+    $footerTxt = Expand-Ver $Cfg.images.footer
 
     $bgRect  = New-Object System.Drawing.Rectangle(0, 0, $W, $H)
     $bgBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush($bgRect, $bgTop, $bgBottom, [float]135)
@@ -88,7 +88,6 @@ function Draw-InstallImage {
     $g.DrawString("SYNCMOOD", $fTitle, $bWhite, 40, 22)
     $g.DrawString("SUITE", $fTitle, $bBlue, 222, 22)
 
-    # Badge statut
     $pillPath = New-RoundedRectPath 470 23 290 38 19
     $bPill = New-Object System.Drawing.SolidBrush($badgeBg)
     $pPill = New-Object System.Drawing.Pen($accent, 1.6)
@@ -115,48 +114,44 @@ function Draw-InstallImage {
     $sfCenter = New-Object System.Drawing.StringFormat
     $sfCenter.Alignment = [System.Drawing.StringAlignment]::Center
 
-    # 3 cartes des mods
     $xs = @(40, 288, 536)
     for ($i = 0; $i -lt 3; $i++) {
-        $cp = New-RoundedRectPath $xs[$i] 100 224 138 14
+        $card = $Cfg.images.cards[$i]
+        $cx = $xs[$i]
+        $ix = $cx + 112
+        $iy = 136
+
+        $cp = New-RoundedRectPath $cx 100 224 138 14
         $g.FillPath($bCard, $cp)
         $g.DrawPath($pEdge, $cp)
         $cp.Dispose()
+
+        if ($card.icon -eq "home") {
+            $tp = New-RoundedRectPath ($ix - 30) ($iy - 20) 60 40 6
+            $g.DrawPath($pWhite, $tp); $tp.Dispose()
+            $g.DrawLine($pWhite, $ix, ($iy - 20), $ix, ($iy + 20))
+            $g.DrawLine($pBlue, $ix, $iy, ($ix + 30), $iy)
+            $g.DrawEllipse($pBlue, ($ix - 23), ($iy - 9), 16, 16)
+        } elseif ($card.icon -eq "calm") {
+            $vp = New-RoundedRectPath ($ix - 30) ($iy - 20) 60 40 6
+            $g.DrawPath($pWhite, $vp); $vp.Dispose()
+            $tri = @(
+                [System.Drawing.Point]::new(($ix - 6), ($iy - 10)),
+                [System.Drawing.Point]::new(($ix - 6), ($iy + 10)),
+                [System.Drawing.Point]::new(($ix + 11), $iy)
+            )
+            $g.FillPolygon($bBlue, $tri)
+        } else {
+            $g.DrawEllipse($pWhite, ($ix - 22), ($iy - 22), 44, 44)
+            $g.DrawLine($pBlue, $ix, $iy, $ix, ($iy - 13))
+            $g.DrawLine($pWhite, $ix, $iy, ($ix + 11), ($iy + 5))
+            $g.FillEllipse($bBlue, ($ix - 3), ($iy - 3), 6, 6)
+        }
+
+        $g.DrawString((Expand-Ver $card.title),    $fCardT, $bWhite, [System.Drawing.RectangleF]::new($cx, 178, 224, 26), $sfCenter)
+        $g.DrawString((Expand-Ver $card.subtitle), $fCardS, $bMuted, [System.Drawing.RectangleF]::new($cx, 204, 224, 20), $sfCenter)
     }
 
-    # Carte 1 : SyncMood Home
-    $ix = 152; $iy = 136
-    $tp = New-RoundedRectPath ($ix - 30) ($iy - 20) 60 40 6
-    $g.DrawPath($pWhite, $tp); $tp.Dispose()
-    $g.DrawLine($pWhite, $ix, ($iy - 20), $ix, ($iy + 20))
-    $g.DrawLine($pBlue, $ix, $iy, ($ix + 30), $iy)
-    $g.DrawEllipse($pBlue, ($ix - 23), ($iy - 9), 16, 16)
-    $g.DrawString("SyncMood Home", $fCardT, $bWhite, [System.Drawing.RectangleF]::new(40, 178, 224, 26), $sfCenter)
-    $g.DrawString("Clocks & Photo Gallery", $fCardS, $bMuted, [System.Drawing.RectangleF]::new(40, 204, 224, 20), $sfCenter)
-
-    # Carte 2 : SyncMood CalmScreen
-    $ix = 400; $iy = 136
-    $vp = New-RoundedRectPath ($ix - 30) ($iy - 20) 60 40 6
-    $g.DrawPath($pWhite, $vp); $vp.Dispose()
-    $tri = @(
-        [System.Drawing.Point]::new(($ix - 6), ($iy - 10)),
-        [System.Drawing.Point]::new(($ix - 6), ($iy + 10)),
-        [System.Drawing.Point]::new(($ix + 11), $iy)
-    )
-    $g.FillPolygon($bBlue, $tri)
-    $g.DrawString("SyncMood CalmScreen", $fCardT, $bWhite, [System.Drawing.RectangleF]::new(288, 178, 224, 26), $sfCenter)
-    $g.DrawString("Videos & Moving Clock", $fCardS, $bMuted, [System.Drawing.RectangleF]::new(288, 204, 224, 20), $sfCenter)
-
-    # Carte 3 : SyncChron
-    $ix = 648; $iy = 136
-    $g.DrawEllipse($pWhite, ($ix - 22), ($iy - 22), 44, 44)
-    $g.DrawLine($pBlue, $ix, $iy, $ix, ($iy - 13))
-    $g.DrawLine($pWhite, $ix, $iy, ($ix + 11), ($iy + 5))
-    $g.FillEllipse($bBlue, ($ix - 3), ($iy - 3), 6, 6)
-    $g.DrawString("SyncChron", $fCardT, $bWhite, [System.Drawing.RectangleF]::new(536, 178, 224, 26), $sfCenter)
-    $g.DrawString("Packs, Icons & Languages", $fCardS, $bMuted, [System.Drawing.RectangleF]::new(536, 204, 224, 20), $sfCenter)
-
-    # Encadre de resume final
     $msgPath = New-RoundedRectPath 40 264 720 144 14
     $bMsg = New-Object System.Drawing.SolidBrush($msgFill)
     $pMsg = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(160, $accent.R, $accent.G, $accent.B), 1.8)
@@ -180,6 +175,6 @@ function Draw-InstallImage {
     Write-Host "Image creee : $OutputPath" -ForegroundColor Green
 }
 
-Draw-InstallImage -OutputPath (Join-Path $OutDir "installation_completed.png")   -Mode "completed"
-Draw-InstallImage -OutputPath (Join-Path $OutDir "installation_aborted.png")     -Mode "aborted"
-Draw-InstallImage -OutputPath (Join-Path $OutDir "installation_uninstalled.png") -Mode "uninstalled"
+Draw-InstallImage (Join-Path $OutDir "installation_completed.png")   "completed"
+Draw-InstallImage (Join-Path $OutDir "installation_uninstalled.png") "uninstalled"
+Draw-InstallImage (Join-Path $OutDir "installation_aborted.png")     "aborted"

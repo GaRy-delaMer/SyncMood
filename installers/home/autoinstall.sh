@@ -13,6 +13,7 @@ QML_SRC="${FILES_DIR}/qml"
 PATCH_FILE="${FILES_DIR}/patch/master.patch"
 SCRIPT_SRC="${FILES_DIR}/scripts/syncmood_importer.sh"
 LANG_SRC="${FILES_DIR}/lang"
+DOCS_SRC="${FILES_DIR}/docs"
 
 INSTALLED_MODS="/fs/mp/etc/installed_mods.txt"
 CORE_DIR="/fs/mp/fordhmi/qml/mods/syncmood"
@@ -43,13 +44,14 @@ installationTerminated() {
         while [ -e /fs/usb0 ]; do sleep 1; done
         shutdown
     else
+        output "Done! Remove USB stick to reboot." 2
         while [ -e /fs/usb0 ]; do sleep 1; done
         output "REBOOT" 3
+        shutdown 2>/dev/null || /fs/rwdata/dev/utserviceutility reboot 2>/dev/null
     fi
     exit 0
 }
 
-# Compatible MODS_TOOLS et FMODS_TOOLS
 if ! grep -qE "MODS_TOOLS|FMODS_TOOLS" /fs/rwdata/dev/mods_tools.txt; then
     displayMessage "FMods Tools not found. Installation aborted."
 fi
@@ -62,7 +64,7 @@ output "DEV ${FANCYNAME} v${VERSION} - SyncMood Suite" 2
 progress 5
 
 # ---------------- AUTO-BASCULE : DESINSTALLATION ----------------
-if grep -qx "$MODNAME" "$INSTALLED_MODS"; then
+if [ -f "$INSTALLED_MODS" ] && grep -qE "^${MODNAME}[[:space:]]*$" "$INSTALLED_MODS"; then
     output "${FANCYNAME} detected. Uninstalling in 6s (remove USB to cancel)..." 1
     for sec in 5 4 3 2 1; do
         if [ ! -e /fs/usb0 ]; then
@@ -89,16 +91,25 @@ if grep -qx "$MODNAME" "$INSTALLED_MODS"; then
     rm -f "${CORE_DIR}/HomeClockOverlay.qml"
 
     progress 65
-    grep -vx "$MODNAME" "$INSTALLED_MODS" > /tmp/installed_mods.tmp
-    if [ -s /tmp/installed_mods.tmp ]; then
+    grep -vE "^${MODNAME}[[:space:]]*$" "$INSTALLED_MODS" > /tmp/installed_mods.tmp
+    if [ -f /tmp/installed_mods.tmp ]; then
         mv -f /tmp/installed_mods.tmp "$INSTALLED_MODS"
         chmod 644 "$INSTALLED_MODS"
     fi
 
-    if ! grep -qx "$OTHER_MOD" "$INSTALLED_MODS"; then
+    if ! grep -q "$OTHER_MOD" "$INSTALLED_MODS" && [ ! -f "${CORE_DIR}/CalmClockOverlay.qml" ]; then
         progress 80
         output "Removing shared SyncMood core..." 1
-        rm -rf "$DATA_DIR"
+        rm -rf "$CORE_DIR"
+        rm -f "${CUSTOM_DIR}/SyncMoodSettings.qml" "$IMPORTER"
+        if [ -f "$STARTUP" ] && grep -q "syncmood_importer.sh" "$STARTUP"; then
+            grep -v "syncmood_importer.sh" "$STARTUP" > /tmp/startup_gf.tmp
+            [ -s /tmp/startup_gf.tmp ] && mv -f /tmp/startup_gf.tmp "$STARTUP" && chmod 755 "$STARTUP"
+        fi
+        rm -f /fs/mp/fordhmi/qml/themes/ford-MY20/icons/night/40x40/mods/syncmood_icon_*.png
+        rm -f /fs/mp/fordhmi/qml/themes/ford-MY20/icons/day/40x40/mods/syncmood_icon_*.png
+        rm -f /fs/mp/fordhmi/qml/themes/ford-MY20/images/night/mods/syncmood_icon.png
+        rm -f /fs/mp/fordhmi/qml/themes/ford-MY20/images/day/mods/syncmood_icon.png
     fi
 
     progress 90
@@ -108,7 +119,7 @@ if grep -qx "$MODNAME" "$INSTALLED_MODS"; then
 
     progress 100
     output "${FANCYNAME} uninstalled. Remove USB stick to reboot." 1
-	installationTerminated "uninstalled"
+    installationTerminated "uninstalled"
 fi
 
 # ---------------- INSTALLATION ----------------
@@ -142,7 +153,7 @@ chmod 644 "${CORE_DIR}"/*.qml
 
 progress 55
 output "Preparing /fs/images/fmods_mods_data/syncmood..." 1
-mkdir -p "$DATA_DIR" "${DATA_DIR}/clockPacks" "${DATA_DIR}/photos" "${DATA_DIR}/videos" "${DATA_DIR}/icons" "${DATA_DIR}/lang" "${DATA_DIR}/docs"
+mkdir -p /fs/images/fmods_mods_data "$DATA_DIR" "${DATA_DIR}/clockPacks" "${DATA_DIR}/photos" "${DATA_DIR}/videos" "${DATA_DIR}/icons" "${DATA_DIR}/lang" "${DATA_DIR}/docs"
 chmod 755 /fs/images/fmods_mods_data "$DATA_DIR" "${DATA_DIR}/clockPacks" "${DATA_DIR}/photos" "${DATA_DIR}/videos" "${DATA_DIR}/icons" "${DATA_DIR}/lang" "${DATA_DIR}/docs"
 [ -f "${DATA_DIR}/config.json" ] || { echo "{}" > "${DATA_DIR}/config.json"; chmod 644 "${DATA_DIR}/config.json"; }
 [ -f "${DATA_DIR}/import_cmd.txt" ] || { echo -n "idle" > "${DATA_DIR}/import_cmd.txt"; chmod 644 "${DATA_DIR}/import_cmd.txt"; }
@@ -152,7 +163,6 @@ if [ -d "$LANG_SRC" ]; then
     chmod 644 "${DATA_DIR}/lang"/*.json
 fi
 
-DOCS_SRC="${FILES_DIR}/docs"
 if [ -d "$DOCS_SRC" ]; then
     cp -f "${DOCS_SRC}"/README*.md "${DATA_DIR}/docs/"
     chmod 644 "${DATA_DIR}/docs"/README*.md
@@ -192,8 +202,11 @@ cp -p "$HOME_QML" "$HOME_BAK"
 /fs/rwdata/dev/patch -l -p0 < "$PATCH_FILE"
 chmod 644 "$HOME_QML" "$HOME_BAK"
 
-echo "$MODNAME" >> "$INSTALLED_MODS"
-chmod 644 "$INSTALLED_MODS"
+touch "$INSTALLED_MODS"
+if ! grep -qE "^${MODNAME}[[:space:]]*$" "$INSTALLED_MODS"; then
+    echo "$MODNAME" >> "$INSTALLED_MODS"
+    chmod 644 "$INSTALLED_MODS"
+fi
 
 progress 90
 output "Setting RO permissions..." 1
