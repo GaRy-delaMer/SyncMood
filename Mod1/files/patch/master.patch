@@ -1,0 +1,35 @@
+--- /fs/mp/fordhmi/qml/hmihome/Home.qml
++++ /fs/mp/fordhmi/qml/hmihome/Home.qml
+@@ -22,7 +22,8 @@
+     property TransformableItem topRightPanel
+     property TransformableItem bottomRightPanel
+ 
+-    transparentWindow: true
++    property int homeClockMode: 0
++    transparentWindow: (homeClockMode === 0) || (root.leftPanel !== navigationPanel)
+ 
+     animateMenuBar: true
+ 
+@@ -263,6 +264,22 @@
+                widgetShape: layout.appsWidgetShape
+             }
+ 
++            Loader {
++                id: homeClockOverlayLoader
++                z: 20
++                visible: root.leftPanel === navigationPanel && navigationPanel.visible && navigationPanel.width > 0
++                x: leftClipper.x + navigationPanel.x
++                y: leftClipper.y + navigationPanel.y
++                width: navigationPanel.width
++                height: navigationPanel.height
++                source: "/fs/mp/fordhmi/qml/mods/syncmood/HomeClockOverlay.qml"
++
++                onLoaded: {
++                    item.homeRoot = root
++                    item.cornerRadius = UiTheme.styleRoot.homeBigNavPunchThroughRadius
++                }
++            }
++
+             state: navigationPanel.widgetFocused ? "navigationFocus"
+                                                  : mediaPanel.widgetFocused ? "radioFocus"
+                                                                             : "noFocus"

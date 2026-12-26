@@ -1,0 +1,1 @@
+Drop Calm Screen looping videos here (*.mp4) + optional matching thumbnail (*.png, same name).

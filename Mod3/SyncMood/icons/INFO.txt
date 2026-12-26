@@ -1,0 +1,1 @@
+Drop custom button icons here (transparent PNG, 48x48 or 64x64): btn_map.png, btn_digital.png, btn_analog.png, btn_photo.png.

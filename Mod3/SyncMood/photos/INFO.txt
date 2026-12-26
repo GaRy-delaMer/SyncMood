@@ -1,0 +1,1 @@
+Drop Home Screen gallery images here (*.png, *.jpg, *.jpeg).
